@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="login-panel">
+    <div class="login-copy">
+        <p>Library System</p>
+        <h1>图书管理系统</h1>
+        <span>管理员与普通用户分角色登录，完成图书查询、借阅归还和基础信息维护。</span>
+    </div>
+    <form class="login-card" method="post">
+        <h2>系统登录</h2>
+        <label>
+            用户名
+            <input name="username" placeholder="admin / reader01" required autofocus>
+        </label>
+        <label>
+            密码
+            <input name="password" type="password" placeholder="123456" required>
+        </label>
+        <button type="submit">登录</button>
+    </form>
+</section>
+{% endblock %}

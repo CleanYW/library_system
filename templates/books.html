@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% set title = "图书管理" %}
+{% block content %}
+<header class="page-head">
+    <div>
+        <p>Books</p>
+        <h1>图书查询{% if current_user.role == "管理员" %}与管理{% endif %}</h1>
+    </div>
+    <form class="search" method="get">
+        <input name="q" value="{{ keyword }}" placeholder="按编号、书名、作者查询">
+        <button>查询</button>
+    </form>
+</header>
+
+{% if current_user.role == "管理员" %}
+<section class="panel">
+    <div class="panel-head"><h2>添加图书</h2></div>
+    <form class="grid-form" method="post" action="{{ url_for('add_book') }}">
+        <input name="book_name" placeholder="书名" required>
+        <input name="author" placeholder="作者" required>
+        <input name="publisher" placeholder="出版社">
+        <input name="price" type="number" min="0" step="0.01" placeholder="价格">
+        <input name="stock" type="number" min="0" step="1" placeholder="库存">
+        <button>添加</button>
+    </form>
+</section>
+{% endif %}
+
+<section class="panel">
+    <div class="panel-head"><h2>图书列表</h2></div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr><th>编号</th><th>书名</th><th>作者</th><th>出版社</th><th>价格</th><th>库存</th>{% if current_user.role == "管理员" %}<th>操作</th>{% endif %}</tr>
+            </thead>
+            <tbody>
+            {% for book in books %}
+            <tr>
+                {% if current_user.role == "管理员" %}
+                <form method="post" action="{{ url_for('edit_book', book_id=book.book_id) }}">
+                    <td>{{ book.book_id }}</td>
+                    <td><input name="book_name" value="{{ book.book_name }}" required></td>
+                    <td><input name="author" value="{{ book.author }}" required></td>
+                    <td><input name="publisher" value="{{ book.publisher or '' }}"></td>
+                    <td><input name="price" type="number" min="0" step="0.01" value="{{ book.price or 0 }}"></td>
+                    <td><input name="stock" type="number" min="0" step="1" value="{{ book.stock or 0 }}"></td>
+                    <td class="actions">
+                        <button>保存</button>
+                </form>
+                        <form method="post" action="{{ url_for('delete_book', book_id=book.book_id) }}" onsubmit="return confirm('确认删除这本图书？')">
+                            <button class="danger">删除</button>
+                        </form>
+                    </td>
+                {% else %}
+                <td>{{ book.book_id }}</td><td>{{ book.book_name }}</td><td>{{ book.author }}</td><td>{{ book.publisher or "-" }}</td><td>{{ book.price or 0 }}</td><td>{{ book.stock or 0 }}</td>
+                {% endif %}
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="empty">没有找到图书</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

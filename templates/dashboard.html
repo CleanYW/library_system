@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set title = "系统首页" %}
+{% block content %}
+<header class="page-head">
+    <div>
+        <p>Overview</p>
+        <h1>系统首页</h1>
+    </div>
+</header>
+
+{% if current_user.role == "管理员" %}
+<section class="stats">
+    <article><span>图书总数</span><strong>{{ stats.books }}</strong></article>
+    <article><span>读者总数</span><strong>{{ stats.readers }}</strong></article>
+    <article><span>借阅记录</span><strong>{{ stats.borrows }}</strong></article>
+    <article><span>未归还</span><strong>{{ stats.unreturned }}</strong></article>
+</section>
+{% endif %}
+
+<section class="panel">
+    <div class="panel-head">
+        <h2>最近借阅</h2>
+        <a class="ghost" href="{{ url_for('borrows') }}">查看全部</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr><th>编号</th><th>图书</th><th>读者</th><th>借阅日期</th><th>归还日期</th><th>状态</th></tr>
+            </thead>
+            <tbody>
+            {% for row in recent %}
+            <tr>
+                <td>{{ row.borrow_id }}</td>
+                <td>{{ row.book_name }}</td>
+                <td>
+                    <strong>{{ row.reader_name }}</strong>
+                    <small class="meta-line">#{{ row.reader_id }} / {{ row.username }}</small>
+                </td>
+                <td>{{ row.borrow_date }}</td>
+                <td>{{ row.return_date or "-" }}</td>
+                <td><span class="badge {{ 'done' if row.borrow_status == '已归还' else 'todo' }}">{{ row.borrow_status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="empty">暂无借阅记录</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

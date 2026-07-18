@@ -1,0 +1,22 @@
+# Python缓存
+__pycache__/
+*.pyc
+
+# 虚拟环境
+.agents/
+venv/
+env/
+
+# 数据库
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE配置
+.idea/
+.vscode/
+.DS_Store
+
+# 环境变量和密钥
+.env
+*.secret

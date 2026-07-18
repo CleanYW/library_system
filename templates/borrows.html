@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% set title = "借阅管理" %}
+{% block content %}
+<header class="page-head">
+    <div>
+        <p>Borrow</p>
+        <h1>{{ "借阅管理" if current_user.role == "管理员" else "我的借阅" }}</h1>
+    </div>
+    <form class="search" method="get">
+        <select name="status">
+            <option value="">全部状态</option>
+            <option value="未归还" {% if status == "未归还" %}selected{% endif %}>未归还</option>
+            <option value="已归还" {% if status == "已归还" %}selected{% endif %}>已归还</option>
+        </select>
+        <input name="q" value="{{ keyword }}" placeholder="按图书、读者、账号、编号查询">
+        <button>查询</button>
+    </form>
+</header>
+
+{% if current_user.role == "管理员" %}
+<section class="panel">
+    <div class="panel-head"><h2>新增借阅</h2></div>
+    <form class="grid-form" method="post" action="{{ url_for('add_borrow') }}">
+        <select name="book_id" required>
+            <option value="">选择图书</option>
+            {% for book in books %}
+            <option value="{{ book.book_id }}">{{ book.book_name }}（库存 {{ book.stock }}）</option>
+            {% endfor %}
+        </select>
+        <select name="reader_id" required>
+            <option value="">选择读者</option>
+            {% for reader in readers %}
+            <option value="{{ reader.reader_id }}">#{{ reader.reader_id }} {{ reader.reader_name }}（{{ reader.username }}）</option>
+            {% endfor %}
+        </select>
+        <button>借阅</button>
+    </form>
+</section>
+{% endif %}
+
+<section class="panel">
+    <div class="panel-head"><h2>借阅记录</h2></div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr><th>编号</th><th>图书</th><th>读者</th><th>借阅日期</th><th>归还日期</th><th>状态</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+            {% for row in borrows %}
+            <tr>
+                <td>{{ row.borrow_id }}</td>
+                <td>{{ row.book_name }}</td>
+                <td>
+                    <strong>{{ row.reader_name }}</strong>
+                    <small class="meta-line">#{{ row.reader_id }} / {{ row.username }}</small>
+                </td>
+                <td>{{ row.borrow_date }}</td>
+                <td>{{ row.return_date or "-" }}</td>
+                <td><span class="badge {{ 'done' if row.borrow_status == '已归还' else 'todo' }}">{{ row.borrow_status }}</span></td>
+                <td class="actions">
+                    {% if current_user.role == "管理员" and row.borrow_status == "未归还" %}
+                    <form method="post" action="{{ url_for('return_borrow', borrow_id=row.borrow_id) }}">
+                        <button>归还</button>
+                    </form>
+                    {% endif %}
+                    {% if current_user.role == "管理员" %}
+                    <form method="post" action="{{ url_for('delete_borrow', borrow_id=row.borrow_id) }}" onsubmit="return confirm('确认删除该借阅记录？')">
+                        <button class="danger">删除</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="empty">暂无借阅记录</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

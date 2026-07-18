@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% set title = "读者管理" %}
+{% block content %}
+<header class="page-head">
+    <div>
+        <p>Readers</p>
+        <h1>读者管理</h1>
+    </div>
+    <form class="search" method="get">
+        <input name="q" value="{{ keyword }}" placeholder="按编号、姓名、账号查询">
+        <button>查询</button>
+    </form>
+</header>
+
+<section class="panel">
+    <div class="panel-head"><h2>添加读者</h2></div>
+    <form class="grid-form" method="post" action="{{ url_for('add_reader') }}">
+        <input name="username" placeholder="登录账号" required>
+        <input name="password" placeholder="登录密码" required>
+        <input name="reader_name" placeholder="读者姓名" required>
+        <input name="gender" placeholder="性别">
+        <input name="phone" placeholder="联系方式">
+        <button>添加</button>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="panel-head"><h2>读者列表</h2></div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr><th>读者编号</th><th>账号</th><th>姓名</th><th>性别</th><th>联系方式</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+            {% for reader in readers %}
+            <tr>
+                <form method="post" action="{{ url_for('edit_reader', reader_id=reader.reader_id) }}">
+                    <td>{{ reader.reader_id }}</td>
+                    <td>{{ reader.username }}</td>
+                    <td><input name="reader_name" value="{{ reader.reader_name }}" required></td>
+                    <td><input name="gender" value="{{ reader.gender or '' }}"></td>
+                    <td><input name="phone" value="{{ reader.phone or '' }}"></td>
+                    <td class="actions">
+                        <button>保存</button>
+                </form>
+                        <form method="post" action="{{ url_for('reset_reader_password', reader_id=reader.reader_id) }}" onsubmit="return confirm('确认将该读者密码重置为 123456？')">
+                            <button type="submit">重置密码</button>
+                        </form>
+                        <form method="post" action="{{ url_for('delete_reader', reader_id=reader.reader_id) }}" onsubmit="return confirm('确认删除该读者？')">
+                            <button class="danger">删除</button>
+                        </form>
+                    </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="empty">没有找到读者</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

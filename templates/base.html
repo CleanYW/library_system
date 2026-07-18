@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or "图书管理系统" }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+{% if current_user %}
+<aside class="sidebar">
+    <div class="brand">
+        <span class="brand-mark">LIB</span>
+        <div>
+            <strong>图书管理系统</strong>
+            <small>{{ current_user.role }}</small>
+        </div>
+    </div>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">首页</a>
+        <a href="{{ url_for('books') }}">图书查询</a>
+        {% if current_user.role == "管理员" %}
+        <a href="{{ url_for('readers') }}">读者管理</a>
+        {% else %}
+        <a href="{{ url_for('profile') }}">个人信息</a>
+        {% endif %}
+        <a href="{{ url_for('borrows') }}">借阅记录</a>
+    </nav>
+    <div class="userbox">
+        <span>{{ current_user.display_name }}</span>
+        <a href="{{ url_for('logout') }}">退出</a>
+    </div>
+</aside>
+{% endif %}
+
+<main class="{{ 'main' if current_user else 'login-main' }}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-stack">
+        {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% set title = "个人信息" %}
+{% block content %}
+<header class="page-head">
+    <div>
+        <p>Profile</p>
+        <h1>个人信息</h1>
+    </div>
+</header>
+
+<div class="profile-shell">
+    <section class="panel profile-panel">
+        <div class="panel-head">
+            <h2>基本资料</h2>
+        </div>
+        <form class="profile-form" method="post">
+            <label>
+                登录账号
+                <input value="{{ reader.username }}" disabled>
+            </label>
+            <label>
+                读者编号
+                <input value="{{ reader.reader_id }}" disabled>
+            </label>
+            <label>
+                姓名
+                <input name="reader_name" value="{{ reader.reader_name }}" maxlength="50" required>
+                <small>必填，最多 50 个字符。</small>
+            </label>
+            <label>
+                性别
+                <input name="gender" value="{{ reader.gender or '' }}" maxlength="10">
+                <small>可为空，最多 10 个字符。</small>
+            </label>
+            <label>
+                联系方式
+                <input name="phone" value="{{ reader.phone or '' }}" maxlength="20">
+                <small>可为空，最多 20 个字符。</small>
+            </label>
+            <div class="form-actions">
+                <button type="submit">保存修改</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
